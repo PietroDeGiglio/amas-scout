@@ -33,7 +33,7 @@ export const DEFAULT_ROSTER = [
 ];
 
 export const ROLE_NAMES = { P: 'Palleggiatore', O: 'Opposto', C: 'Centrale', L: 'Laterale', LIB: 'Libero' };
-export const ROLE_SHORT = { P: 'P', O: 'O', C: 'C', L: 'S', LIB: 'L' };
+export const ROLE_SHORT = { P: 'P', O: 'O', C: 'C', L: 'L', LIB: 'Lib' };
 
 // Ruoli "affini" per ordinare le sostituzioni: stesso ruolo, poi affini, poi il resto.
 const AFFINE = { P: ['O'], O: ['L', 'P'], C: ['O'], L: ['O', 'LIB'], LIB: ['L'] };

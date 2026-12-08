@@ -142,3 +142,12 @@ test('replay da JSON identico (refresh)', () => {
   const r = JSON.parse(JSON.stringify(m));
   assert.deepEqual(derive(r), derive(m));
 });
+
+test('correzione manuale rotazione e battuta', () => {
+  let m = addEvent(start('us'), { type: 'rotate', dir: 1 });
+  assert.deepEqual(derive(m).court, ['L1', 'C1', 'O', 'L2', 'C2', 'P']);
+  m = addEvent(m, { type: 'rotate', dir: -1 });
+  assert.deepEqual(derive(m).court, lineup);
+  m = addEvent(m, { type: 'serve', side: 'them' });
+  assert.equal(derive(m).serving, 'them');
+});

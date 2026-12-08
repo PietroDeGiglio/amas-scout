@@ -1,0 +1,15 @@
+{
+  "name": "AMAS Scout",
+  "short_name": "AMAS Scout",
+  "description": "Scout delle partite di AMAS Volley Bari",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A1A3F",
+  "theme_color": "#0A1A3F",
+  "lang": "it",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

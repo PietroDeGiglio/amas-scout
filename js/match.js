@@ -126,7 +126,7 @@ export function derive(match) {
       case 'point': {
         if (st.setOver) break;
         st.rally += 1;
-        st.rallies.push({ set: st.setNo, serve: st.serving, winner: e.side, rotationSetter: st.court.findIndex((pid) => role(pid) === 'P') + 1, auto: !!e.ref });
+        st.rallies.push({ key: `${st.setNo}-${st.rally}`, set: st.setNo, serve: st.serving, winner: e.side, rotationSetter: st.court.findIndex((pid) => role(pid) === 'P') + 1, auto: !!e.ref });
         st.score = { ...st.score, [e.side]: st.score[e.side] + 1 };
         if (e.side === 'us' && st.serving === 'them') st.court = rotate(st.court);
         st.serving = e.side;
@@ -151,6 +151,8 @@ export function derive(match) {
       }
       case 'libero': st.activeLibero = e.pid; if (!st.liberos.includes(e.pid)) st.liberos.push(e.pid); break;
       case 'liberoAuto': st.autoLibero = e.on; break;
+      case 'rotate': st.court = e.dir > 0 ? rotate(st.court) : [st.court[5], ...st.court.slice(0, 5)]; break;
+      case 'serve': st.serving = e.side; break;
       case 'liberoTargets': st.liberoTargets = [...e.pids]; break;
       case 'touch': {
         placeLibero();
