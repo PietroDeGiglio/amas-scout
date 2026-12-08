@@ -1,6 +1,6 @@
 // Service worker: tutto in cache per usare l'app offline in palestra.
 // Generato da tools/gensw.py: non modificare la lista a mano.
-const VERSION = 'amas-3939f5c312';
+const VERSION = 'amas-2d4dad1827';
 const ASSETS = [
  "./",
  "index.html",

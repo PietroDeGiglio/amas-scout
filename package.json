@@ -1,1 +1,8 @@
-{ "name": "amas-scout", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{
+  "name": "amas-scout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && node tools/check.mjs"
+  }
+}

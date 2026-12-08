@@ -15,7 +15,7 @@ export function reportView(app, matches, opts = {}) {
   const root = h('main', { class: 'page report' });
   if (!matches.length) {
     return swap(root, h('header', { class: 'top' }, h('a', { class: 'back', href: opts.back || '#/', 'aria-label': 'Indietro' }, '‹'), h('h1', {}, opts.title || 'Report')),
-      h('p', { class: 'empty' }, 'Nessuna partita in archivio. Chiudi una partita o apri un file .json dall'Archivio.'));
+      h('p', { class: 'empty' }, 'Nessuna partita in archivio. Chiudi una partita o apri un file .json dall’Archivio.'));
   }
   const many = matches.length > 1;
   const derived = matches.map((m) => ({ m, d: derive(m) }));
