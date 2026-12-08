@@ -3,7 +3,7 @@ import { derive, SKILLS, SKILL_ORDER } from '../match.js';
 import { tally, pct, PCT_COLS, fmtPct, rallySummary, HEATMAPS } from '../metrics.js';
 import { heatmapSVG } from '../heatmap.js';
 import { gradeLabel } from '../legend.js';
-import { ROLE_SHORT } from '../roster.js';
+import { setRecap } from '../recap.js';
 import { exportJSON, exportXLSX } from '../export.js';
 import { archiveLocal, clearCurrent } from '../store.js';
 
@@ -95,15 +95,15 @@ export function reportView(app, matches, opts = {}) {
         const pc = pct(sk, c);
         return h('tr', { class: extra },
           h('th', { scope: 'row' }, label),
-          grades.map((g) => h('td', { class: c[g] ? '' : 'z' }, c[g] || '')),
+          cols.map(([k]) => h('td', { class: `pc ${pc?.[k] < 0 ? 'neg' : ''}` }, pc?.[k] == null ? '' : `${Math.round(pc[k] * 100)}`)),
           h('td', { class: 'tot' }, c.tot),
-          cols.map(([k]) => h('td', { class: `pc ${pc?.[k] < 0 ? 'neg' : ''}` }, fmtPct(pc?.[k]))));
+          grades.map((g) => h('td', { class: c[g] ? 'g' : 'g z' }, c[g] || '·')));
       };
       return h('section', { class: 'card tbl' },
         h('h2', {}, SKILLS[sk].name),
         h('div', { class: 'scroll' }, h('table', {},
-          h('thead', {}, h('tr', {}, h('th', {}, 'Giocatore'), grades.map((g) => h('th', {}, gradeLabel(g))), h('th', {}, 'Tot'), cols.map(([, l]) => h('th', { class: 'pc' }, l)))),
-          h('tbody', {}, rows.map((p) => line(h('span', {}, h('b', { class: 'num' }, p.number), ` ${p.last} `, h('small', {}, ROLE_SHORT[p.role])), counts[p.id][sk])),
+          h('thead', {}, h('tr', {}, h('th', {}, ''), cols.map(([, l]) => h('th', { class: 'pc' }, l.replace('% ', ''), h('small', {}, '%'))), h('th', {}, 'Tot'), grades.map((g) => h('th', { class: 'g' }, SHORT[g] || gradeLabel(g))))),
+          h('tbody', {}, rows.map((p) => line(h('span', { class: 'who' }, h('b', { class: 'num' }, p.number), ` ${p.last}`), counts[p.id][sk])),
             line('Squadra', team, 'team')))));
     });
   }
@@ -140,10 +140,18 @@ export function reportView(app, matches, opts = {}) {
           } }, 'Chiudi partita'))] : null);
   }
 
+  function recapCard() {
+    if (many || !state.set) return null;
+    const r = setRecap(matches[0], state.set);
+    if (!r.notes.length) return null;
+    return h('section', { class: 'card' }, h('h2', {}, `Indicazioni del set ${state.set}`),
+      h('ul', { class: 'notes' }, r.notes.map((n) => h('li', { class: n.tone }, n.text))));
+  }
+
   function render() {
     const { touches, rallies } = data();
     swap(root, header(), filters(),
-      touches.length || rallies.length ? [summary(rallies, touches), heatmaps(touches), ...tables(touches)]
+      touches.length || rallies.length ? [recapCard(), summary(rallies, touches), heatmaps(touches), ...tables(touches)]
         : h('p', { class: 'empty' }, 'Ancora nessuna azione registrata.'),
       actions());
   }
@@ -151,6 +159,7 @@ export function reportView(app, matches, opts = {}) {
   return root;
 }
 
+const SHORT = { SLASH: '/', ERR: 'Er', ACE: 'Ace' };
 const ORD = { P: 0, O: 1, C: 2, L: 3, LIB: 4 };
 const order = (p) => ORD[p.role] ?? 9;
 export function fmtDate(s) {

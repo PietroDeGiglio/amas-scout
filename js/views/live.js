@@ -4,6 +4,7 @@ import { saveCurrent } from '../store.js';
 import { addEvent, undo, removeLastTouch, derive, SKILLS, SKILL_ORDER, zoneFor, LIBERO } from '../match.js';
 import { LEGEND, gradeLabel, gradeTone } from '../legend.js';
 import { GRID, lineupEditor, lineupReady } from './lineup.js';
+import { setRecap } from '../recap.js';
 
 const ICON = {
   undo: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
@@ -20,9 +21,12 @@ export function liveView(app) {
 
   const P = (id) => app.match.players[id];
   function commit(m, msg) {
+    const wasOver = derive(app.match).setOver;
     app.match = m;
     if (!saveCurrent(m)) toast('Attenzione: salvataggio non riuscito');
     render();
+    const d = derive(m);
+    if (!wasOver && d.setOver) { openSheet?.close(); openRecap(d.setNo); return; }
     openSheet?.refresh();
     if (msg) toast(msg);
   }
@@ -163,6 +167,41 @@ export function liveView(app) {
       d.subsInSet >= 6 ? h('p', { class: 'warn' }, 'Avete già fatto 6 sostituzioni in questo set.') : null);
   }
 
+  // ---------- recap del set per il mister ----------
+  function openRecap(setNo) {
+    const r = setRecap(app.match, setNo);
+    const opp = app.match.meta.opponent;
+    const frac = (o) => (o.n ? `${Math.round((o.won / o.n) * 100)}%` : '–');
+    const stat = (big, label, small, cls = '') => h('div', { class: `stat ${cls}` }, h('b', {}, big), h('span', {}, label), small ? h('small', {}, small) : null);
+    const parts = (list) => list.filter(([, n]) => n).map(([l, n]) => `${n} ${l}`).join(' · ') || 'nessuno';
+    const d = derive(app.match);
+    const ended = !!r.winner;
+    const s = sheet(h('div', { class: 'recap' },
+      h('div', { class: 'rc-head' },
+        h('div', {}, h('small', {}, ended ? `Set ${setNo} ${r.winner === 'us' ? 'vinto' : 'perso'}` : `Set ${setNo} in corso`),
+          h('h3', {}, `Recap set ${setNo}`)),
+        h('b', { class: `rc-score ${r.winner || ''}` }, `${r.us}–${r.them}`)),
+      h('h4', {}, ended && !d.finished ? 'Per il prossimo set' : 'Cosa dire alla squadra'),
+      r.notes.length ? h('ul', { class: 'notes' }, r.notes.map((n) => h('li', { class: n.tone }, n.text)))
+        : h('p', { class: 'muted small' }, 'Ancora pochi dati per dare indicazioni. Più azioni scouti, più il recap è preciso.'),
+      h('div', { class: 'stats' },
+        stat(frac(r.sideOut), 'side-out', `${r.sideOut.won} su ${r.sideOut.n} in ricezione`, 'blue'),
+        stat(frac(r.breakPoint), 'break-point', `${r.breakPoint.won} su ${r.breakPoint.n} in battuta`, 'blue'),
+        stat(r.us, 'punti nostri', parts([['attacco', r.ours.att], ['muro', r.ours.muro], ['ace', r.ours.bat], ['errori loro', r.ours.oppErr]])),
+        stat(r.theirs.ourErr, 'punti regalati', parts([['battuta', r.errBySkill.bat], ['ricezione', r.errBySkill.ric], ['attacco', r.errBySkill.att], ['muro', r.errBySkill.muro], ['difesa', r.errBySkill.dif]]), 'red')),
+      r.attackers.length ? h('div', { class: 'rc-list' }, h('h4', {}, 'Attacco'),
+        r.attackers.map((a) => h('div', { class: 'rc-row' }, h('span', {}, a.name),
+          h('span', {}, `${a.kill} ${a.kill === 1 ? 'punto' : 'punti'} su ${a.n}`), h('b', { class: a.eff < 0 ? 'neg' : '' }, `${Math.round(a.eff * 100)}%`)))) : null,
+      r.receivers.length ? h('div', { class: 'rc-list' }, h('h4', {}, 'Ricezione'),
+        r.receivers.map((a) => h('div', { class: 'rc-row' }, h('span', {}, a.name),
+          h('span', {}, `${a.good} buone su ${a.n}`), h('b', { class: a.pos < 0.4 ? 'neg' : '' }, `${Math.round(a.pos * 100)}%`)))) : null,
+      h('p', { class: 'muted small rc-legend' }, `In attacco: efficienza (punti meno errori e murate). In ricezione: percentuale di positive. Avversario: ${opp}.`),
+      h('div', { class: 'ps-foot' },
+        h('a', { class: 'btn ghost', href: '#/report', onclick: () => s.close() }, 'Report completo'),
+        ended && !d.finished ? h('button', { class: 'btn primary', onclick: () => { s.close(); startNextSet(derive(app.match)); } }, `Set ${setNo + 1}`)
+          : h('button', { class: 'btn primary', onclick: () => s.close() }, 'Chiudi'))), { className: 'recap-sheet' });
+  }
+
   // ---------- fine set ----------
   function setOverBanner(d) {
     if (!d.setOver) return null;
@@ -170,11 +209,15 @@ export function liveView(app) {
     if (d.finished) {
       return h('div', { class: 'banner done' },
         h('div', {}, h('small', {}, 'Partita finita'), h('h2', {}, `${d.setsWon.us > d.setsWon.them ? 'Vittoria' : 'Sconfitta'} ${d.setsWon.us}–${d.setsWon.them}`)),
-        h('a', { class: 'btn light', href: '#/report' }, 'Report'));
+        h('div', { class: 'banner-btns' },
+          h('button', { class: 'btn light ghosty', onclick: () => openRecap(d.setNo) }, 'Recap'),
+          h('a', { class: 'btn light', href: '#/report' }, 'Report')));
     }
     return h('div', { class: `banner ${last.winner}` },
       h('div', {}, h('small', {}, `Set ${d.setNo} ${last.winner === 'us' ? 'vinto' : 'perso'}`), h('h2', {}, `${last.us}–${last.them}`)),
-      h('button', { class: 'btn light', onclick: () => startNextSet(d) }, `Set ${d.setNo + 1}`));
+      h('div', { class: 'banner-btns' },
+        h('button', { class: 'btn light ghosty', onclick: () => openRecap(d.setNo) }, 'Recap'),
+        h('button', { class: 'btn light', onclick: () => startNextSet(d) }, `Set ${d.setNo + 1}`)));
   }
 
   function startNextSet(d) {
@@ -195,6 +238,7 @@ export function liveView(app) {
     const d = derive(app.match);
     const s = sheet(h('div', { class: 'menu' },
       h('h3', { class: 'sheet-title' }, 'Partita'),
+      h('button', { class: 'btn primary wide', onclick: () => { s.close(); openRecap(d.setNo); } }, `Recap del set ${d.setNo}`),
       h('a', { class: 'btn ghost wide', href: '#/report', onclick: () => s.close() }, icon('chart'), 'Report in tempo reale'),
       d.liberos.length ? h('label', { class: 'switch' },
         h('input', { type: 'checkbox', checked: d.autoLibero, onchange: (e) => { commit(addEvent(app.match, { type: 'liberoAuto', on: e.target.checked })); } }),
