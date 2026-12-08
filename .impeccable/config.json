@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T20:34:33.395Z",
+        "reason": "Claude, intentional: drifting red/blue auras chosen to match Pietro's documented taste (memory design-taste-wow: wants animated auras like his STILL landing)"
+      }
+    ]
+  }
+}
