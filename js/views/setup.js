@@ -33,7 +33,7 @@ export function setupView(app) {
   const step1 = () => {
     const list = app.roster.filter((p) => d.filter === 'all' || p.teams.includes(d.filter));
     return h('section', {},
-      h('div', { class: 'seg' }, [['1D', 'Prima Divisione'], ['U19', 'Under 19'], ['all', 'Tutti']].map(([v, l]) =>
+      h('div', { class: 'seg' }, [['1D', '1ª Divisione'], ['U19', 'Under 19'], ['all', 'Tutti']].map(([v, l]) =>
         h('button', { class: d.filter === v ? 'on' : '', onclick: () => { d.filter = v; save(); render(); } }, l))),
       h('p', { class: 'muted count' }, `${d.called.length} convocati${d.called.length > 14 ? ' (in Prima Divisione il massimo è 14)' : ''}`),
       h('div', { class: 'roster-grid' }, list.map((p) => {
@@ -43,8 +43,8 @@ export function setupView(app) {
           d.lineup = d.lineup.map((x) => (d.called.includes(x) ? x : null));
           d.liberos = d.liberos.filter((x) => d.called.includes(x));
           save(); render();
-        } }, avatar(p, 'lg'), h('b', { class: 'num' }, p.number), h('span', { class: 'nm' }, p.last),
-        h('small', {}, ROLE_NAMES[p.role]), p.teams.length > 1 ? h('i', { class: 'tag' }, '1D+U19') : p.teams[0] === 'U19' ? h('i', { class: 'tag u19' }, 'U19') : null);
+        } }, h('span', { class: 'ph' }, avatar(p, 'lg'), h('b', { class: 'jersey' }, p.number)), h('span', { class: 'nm' }, p.last),
+        h('small', {}, ROLE_NAMES[p.role], d.filter === 'all' && p.teams[0] === 'U19' ? ' · U19' : ''));
       })),
     );
   };

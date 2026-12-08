@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newMatch, addEvent, undo, removeLastTouch, derive, zoneFor, AUTO_POINT } from '../js/match.js';
+import { newMatch, addEvent, undo, removeLastTouch, derive, zoneFor, AUTO_POINT, LIBERO } from '../js/match.js';
 
 // Giocatori di prova: P palleggio, O opposto, C1/C2 centrali, L1/L2 laterali, LB1/LB2 liberi, C3 centrale panchina
 const players = {
@@ -37,7 +37,7 @@ test('break non ruota, side-out ruota in senso orario', () => {
 test('libero entra per il centrale in seconda linea', () => {
   const d = derive(start('us'));
   // C2 è in 6 → libero
-  assert.equal(d.onCourt[5], 'LB1');
+  assert.equal(d.onCourt[5], LIBERO);
   assert.equal(d.onCourt[2], 'C1');
 });
 
@@ -53,7 +53,7 @@ test('centrale in 1 batte se serviamo noi, libero entra quando perdiamo la battu
   assert.equal(d.onCourt[0], 'C1');
   m = pts(m, 't');
   d = derive(m);
-  assert.equal(d.onCourt[0], 'LB1');
+  assert.equal(d.onCourt[0], LIBERO);
 });
 
 test('fine set a 25 con 2 di scarto, 5° set a 15', () => {
@@ -85,6 +85,7 @@ test('touch annotato con set, posizione e zona', () => {
   const t = derive(m).touches;
   assert.deepEqual([t[0].pos, t[0].zone, t[0].set], [4, 2, 1]);
   assert.deepEqual([t[1].pos, t[1].zone], [6, 5]);
+  assert.equal(t[1].pid, 'LB1');
 });
 
 test('auto-punto da attacco ++ e da errore, rimosso col meno', () => {
@@ -118,15 +119,17 @@ test('sostituzione del centrale mentre è sostituito dal libero', () => {
   m = addEvent(m, { type: 'sub', out: 'C2', in: 'C3' });
   const d = derive(m);
   assert.equal(d.court[5], 'C3');
-  assert.equal(d.onCourt[5], 'LB1');
+  assert.equal(d.onCourt[5], LIBERO);
   assert.equal(d.subsInSet, 1);
 });
 
-test('doppio libero: cambio libero attivo', () => {
-  let m = start('us', ['LB1', 'LB2']);
-  m = addEvent(m, { type: 'libero', pid: 'LB2' });
-  assert.equal(derive(m).onCourt[5], 'LB2');
-  assert.equal(derive(m).activeLibero, 'LB2');
+test('doppio libero: entrambi sempre registrabili, zona 5', () => {
+  let m = start('them', ['LB1', 'LB2']);
+  m = addEvent(m, { type: 'touch', pid: 'LB1', skill: 'ric', grade: '++' }, { autoPoint: false });
+  m = addEvent(m, { type: 'touch', pid: 'LB2', skill: 'dif', grade: '+' }, { autoPoint: false });
+  const t = derive(m).touches;
+  assert.deepEqual(t.map((x) => [x.pid, x.zone, x.pos]), [['LB1', 5, 6], ['LB2', 5, 6]]);
+  assert.deepEqual(derive(m).liberos, ['LB1', 'LB2']);
 });
 
 test('libero disattivabile', () => {

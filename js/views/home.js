@@ -22,8 +22,9 @@ export function homeView(app) {
     h('nav', { class: 'home-nav' },
       h('button', { class: 'tile red', onclick: newMatch },
         h('b', {}, 'Nuova partita'), h('span', {}, draft ? 'Hai una preparazione a metà: riparti da lì' : 'Convocati, sestetto e via')),
-      h('a', { class: 'tile', href: '#/archivio' }, h('b', {}, 'Archivio'), h('span', {}, 'Partite salvate e mappe della stagione')),
-      h('a', { class: 'tile', href: '#/rosa' }, h('b', {}, 'Rosa'), h('span', {}, `${app.roster.length} giocatori tra Prima Divisione e Under 19`))),
+      h('div', { class: 'tile-row' },
+        h('a', { class: 'tile glass', href: '#/archivio' }, h('b', {}, 'Archivio'), h('span', {}, 'Partite e stagione')),
+        h('a', { class: 'tile glass', href: '#/rosa' }, h('b', {}, 'Rosa'), h('span', {}, `${app.roster.length} giocatori`)))),
   );
 
   async function newMatch() {
@@ -74,7 +75,7 @@ export function rosterView(app) {
         h('button', { class: 'btn ghost sm', onclick: () => edit(null) }, 'Aggiungi')),
       groups.map(([t, l]) => h('section', {}, h('h2', { class: 'sub-h' }, l),
         h('div', { class: 'roster-grid' }, app.roster.filter((p) => p.teams.includes(t)).sort((a, b) => a.number - b.number).map((p) =>
-          h('button', { class: 'pcard', onclick: () => edit(p) }, avatar(p, 'lg'), h('b', { class: 'num' }, p.number),
+          h('button', { class: 'pcard', onclick: () => edit(p) }, h('span', { class: 'ph' }, avatar(p, 'lg'), h('b', { class: 'jersey' }, p.number)),
             h('span', { class: 'nm' }, p.last), h('small', {}, ROLE_NAMES[p.role], p.alias ? ` ("${p.alias}")` : '')))))));
   }
   render();
@@ -108,7 +109,7 @@ export async function archiveView(app) {
 
   fill(root, 
     h('header', { class: 'top' }, h('a', { class: 'back', href: '#/', 'aria-label': 'Home' }, '‹'), h('h1', {}, 'Archivio')),
-    (site.length + local.length) > 1 ? h('a', { class: 'tile wide', href: '#/stagione' }, h('b', {}, 'Stagione'), h('span', {}, 'Tabelle e mappe di tutte le partite insieme')) : null,
+    (site.length + local.length) > 1 ? h('a', { class: 'tile glass wide', href: '#/stagione' }, h('b', {}, 'Stagione'), h('span', {}, 'Tabelle e mappe di tutte le partite insieme')) : null,
     h('section', {}, h('h2', { class: 'sub-h' }, 'Partite pubblicate'),
       site.length ? h('ul', { class: 'mlist' }, site.map((x) => row(x.id, x.date, x.opponent, x.us, x.them, `#/partita/site/${encodeURIComponent(x.file)}`)))
         : h('p', { class: 'muted' }, 'Nessuna partita pubblicata. A fine gara scarica il file .json dal report e mandalo a Claude.')),

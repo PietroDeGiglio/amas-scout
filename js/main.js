@@ -12,6 +12,7 @@ async function route() {
   const hash = location.hash || '#/';
   const [, a, b, c] = hash.split('/');
   document.querySelectorAll('.sheet-back').forEach((el) => el.remove());
+  document.documentElement.classList.remove('locked');
   let view;
   try {
     if (a === 'nuova') view = setupView(app);

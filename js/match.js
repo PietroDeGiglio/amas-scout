@@ -21,6 +21,8 @@ export const AUTO_POINT = {
 };
 
 const FRONT = new Set([2, 3, 4]);
+// Segnaposto in campo per "qui gioca il libero": i liberi (anche due) restano sempre selezionabili a parte.
+export const LIBERO = '@lib';
 export function zoneFor(role, pos) {
   if (!pos) return null;
   const front = FRONT.has(pos);
@@ -97,12 +99,12 @@ export function derive(match) {
 
   const placeLibero = () => {
     st.onCourt = [...st.court];
-    if (!st.autoLibero || !st.activeLibero) return;
+    if (!st.autoLibero || !st.liberos.length) return;
     st.court.forEach((pid, i) => {
       const pos = i + 1;
       if (!st.liberoTargets.includes(pid) || FRONT.has(pos)) return;
       if (pos === 1 && st.serving === 'us') return; // il centrale batte
-      st.onCourt[i] = st.activeLibero;
+      st.onCourt[i] = LIBERO;
     });
   };
   const target = () => (st.setNo === 5 ? 15 : 25);
@@ -156,9 +158,10 @@ export function derive(match) {
       case 'liberoTargets': st.liberoTargets = [...e.pids]; break;
       case 'touch': {
         placeLibero();
-        const idx = st.onCourt.indexOf(e.pid);
+        const isLib = role(e.pid) === 'LIB';
+        const idx = st.onCourt.indexOf(isLib ? LIBERO : e.pid);
         const pos = idx >= 0 ? idx + 1 : null;
-        st.touches.push({ ...e, set: st.setNo, rally: st.rally + 1, pos, zone: e.skill === 'bat' ? 1 : zoneFor(role(e.pid), pos), serving: st.serving });
+        st.touches.push({ ...e, set: st.setNo, rally: st.rally + 1, pos, zone: e.skill === 'bat' ? 1 : isLib ? 5 : zoneFor(role(e.pid), pos), serving: st.serving });
         break;
       }
       default: break;

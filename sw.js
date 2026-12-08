@@ -1,6 +1,6 @@
 // Service worker: tutto in cache per usare l'app offline in palestra.
 // Generato da tools/gensw.py: non modificare la lista a mano.
-const VERSION = 'amas-2d4dad1827';
+const VERSION = 'amas-a1650722cb';
 const ASSETS = [
  "./",
  "index.html",
@@ -20,9 +20,7 @@ const ASSETS = [
  "js/views/report.js",
  "js/views/setup.js",
  "css/app.css",
- "fonts/saira-cond-600.woff2",
- "fonts/saira-cond-800.woff2",
- "fonts/saira.woff2",
+ "fonts/jakarta.woff2",
  "vendor/xlsx.mini.min.js",
  "assets/icon-192.png",
  "assets/icon-512.png",

@@ -37,12 +37,14 @@ export function sheet(content, { onClose, className = '' } = {}) {
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   function close() {
     back.classList.remove('open');
+    if (document.querySelectorAll('.sheet-back').length <= 1) document.documentElement.classList.remove('locked');
     document.removeEventListener('keydown', onKey);
     setTimeout(() => back.remove(), 180);
     onClose?.();
   }
   document.addEventListener('keydown', onKey);
   document.body.append(back);
+  document.documentElement.classList.add('locked');
   requestAnimationFrame(() => back.classList.add('open'));
   return { el: panel, close };
 }

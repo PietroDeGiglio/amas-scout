@@ -20,10 +20,10 @@ export function lineupEditor(players, state, onChange, { showServe = true } = {}
     const options = subOrder(EXPECT[pos], players.filter((p) => p.role !== 'LIB' && (!used.has(p.id) || p.id === cur)));
     const s = sheet(h('div', {},
       h('h3', {}, `Posto ${pos}`),
-      h('div', { class: 'pick-grid' }, options.map((p) => h('button', {
+      h('div', { class: 'pick-list' }, options.map((p) => h('button', {
         class: `pick ${p.id === cur ? 'sel' : ''}`,
         onclick: () => { state.lineup[pos - 1] = p.id === cur ? null : p.id; s.close(); render(); onChange(state); },
-      }, avatar(p, 'sm'), h('b', {}, p.number), h('span', {}, p.last), h('small', {}, ROLE_NAMES[p.role])))),
+      }, h('span', { class: 'ph' }, avatar(p, 'sm'), h('b', { class: 'jersey' }, p.number)), h('span', { class: 'pk-txt' }, h('b', {}, `${p.first} ${p.last}`), h('small', {}, ROLE_NAMES[p.role]))))),
     ));
   }
 
@@ -42,7 +42,7 @@ export function lineupEditor(players, state, onChange, { showServe = true } = {}
           const p = P(state.lineup[pos - 1]);
           return h('button', { class: `slot ${p ? 'filled' : ''}`, onclick: () => pick(pos) },
             h('span', { class: 'pos' }, pos),
-            p ? [avatar(p, 'md'), h('b', { class: 'num' }, p.number), h('span', { class: 'nm' }, p.last)]
+            p ? [h('span', { class: 'ph' }, avatar(p, 'md'), h('b', { class: 'jersey' }, p.number)), h('span', { class: 'nm' }, p.last)]
               : h('span', { class: 'plus' }, '+'));
         }))),
       h('h4', { class: 'sub-h' }, 'Liberi'),

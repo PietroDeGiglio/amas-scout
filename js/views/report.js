@@ -48,7 +48,7 @@ export function reportView(app, matches, opts = {}) {
       h('div', { class: 'rep-title' },
         h('h1', {}, h('span', {}, 'AMAS'), h('b', { class: `res ${d.setsWon.us > d.setsWon.them ? 'win' : 'loss'}` }, `${d.setsWon.us}–${d.setsWon.them}`), h('span', {}, m.meta.opponent)),
         h('p', { class: 'muted' }, [fmtDate(m.meta.date), m.meta.league, m.meta.home ? 'in casa' : 'in trasferta'].filter(Boolean).join(', ')),
-        h('div', { class: 'setpills' }, d.sets.map((s) => h('span', { class: `setpill ${s.winner || 'live'}` }, `${s.us}–${s.them}`)))));
+        h('div', { class: 'setpills' }, d.sets.map((s) => h('span', { class: `setpill ${s.winner || 'cur'}` }, `${s.us}–${s.them}`)))));
   }
 
   function filters() {
@@ -128,8 +128,8 @@ export function reportView(app, matches, opts = {}) {
     return h('section', { class: 'card actions' },
       h('h2', {}, 'Scarica'),
       h('div', { class: 'row-btns' },
-        h('button', { class: 'btn blue', onclick: () => exportXLSX(m) }, 'Excel con tabelle e percentuali'),
-        h('button', { class: 'btn ghost', onclick: () => exportJSON(m) }, 'File partita per l\'archivio (.json)')),
+        h('button', { class: 'btn blue', onclick: () => exportXLSX(m) }, 'Scarica Excel'),
+        h('button', { class: 'btn ghost', onclick: () => exportJSON(m) }, 'File per l\'archivio')),
       opts.current ? [
         h('p', { class: 'muted small' }, 'Il file .json mandalo a Claude: lo aggiunge all\'archivio del sito.'),
         h('div', { class: 'row-btns' },
